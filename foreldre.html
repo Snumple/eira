@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Foreldresiden</title>
+  <link rel="icon" href="bilder/ikon-192.png">
+  <link rel="stylesheet" href="css/foreldre.css">
+</head>
+<body>
+  <!-- Innlogging -->
+  <section class="kort innlogging" id="innlogging">
+    <h1>Foreldresiden</h1>
+    <p>Skriv inn foreldrekoden.</p>
+    <form id="innloggingSkjema">
+      <input id="kodeFelt" type="password" autocomplete="current-password" aria-label="Foreldrekode">
+      <button type="submit">Logg inn</button>
+    </form>
+    <p class="feil" id="innloggingFeil"></p>
+  </section>
+
+  <main id="innhold" hidden>
+    <header class="topp">
+      <h1>Foreldresiden</h1>
+      <div class="knapper">
+        <a class="knapp lys" href="./">Til appen</a>
+        <button class="knapp lys" id="loggUt">Logg ut</button>
+      </div>
+    </header>
+
+    <section class="kort paminnelse">
+      <b>Husk utgiftsgrensen:</b> Sett en månedlig grense i Anthropic Console
+      (console.anthropic.com → Settings → Limits). Da kan regningen aldri bli større enn du har bestemt.
+    </section>
+
+    <section class="kort">
+      <div class="kort-topp">
+        <h2>Uka som har gått</h2>
+        <button id="lagUke">Lag ny ukesoppsummering</button>
+      </div>
+      <p class="liten" id="ukeDato"></p>
+      <div id="ukeTekst" class="uketekst">Ingen ukesoppsummering ennå.</div>
+    </section>
+
+    <section class="kort">
+      <h2>Til Claude: ukeplan, mål og notater</h2>
+      <p class="liten">Dette sendes med til Claude i hver samtale. Ikke skriv fullt navn, skole eller andre personopplysninger.</p>
+      <form id="notatSkjema" class="notater">
+        <label>Ukens tema fra ukeplanen
+          <textarea id="ukeplan" rows="5" placeholder="F.eks. Matte: deling med 2, 5 og 10. Naturfag: vannets kretsløp. Engelsk: farger og klær."></textarea></label>
+        <label>Mål du vil at hun skal jobbe mot
+          <textarea id="mal" rows="3" placeholder="F.eks. Lese litt lengre tekster. Bli tryggere på klokka."></textarea></label>
+        <label>Notater (det Claude bør vite)
+          <textarea id="notater" rows="3" placeholder="F.eks. Hun elsker hester og Bella og Lillebamse. Blir fort lei av lange forklaringer."></textarea></label>
+        <label>Skolens årsplan (valgfritt, lim inn tekst)
+          <textarea id="aarsplan" rows="4"></textarea></label>
+        <button type="submit">Lagre</button>
+        <span class="lagret" id="notatLagret"></span>
+      </form>
+    </section>
+
+    <section class="kort">
+      <h2>Læreplanmål hun har vært innom</h2>
+      <p class="liten">Kompetansemål etter 4. trinn (LK20). Claude velger målene når det passer.</p>
+      <div id="laereplanmal"></div>
+    </section>
+
+    <section class="kort">
+      <h2>Tema og repetisjon</h2>
+      <p class="liten" id="repetisjonForklaring"></p>
+      <div id="tema"></div>
+    </section>
+
+    <section class="kort">
+      <h2>Økter (oppsummeringer)</h2>
+      <p class="liten">Dette er alt som lagres om samtalene: korte oppsummeringer. Selve samtalene og bildene lagres ikke.</p>
+      <div id="okter"></div>
+    </section>
+
+    <section class="kort">
+      <h2>Skattkisten</h2>
+      <div id="samling" class="samling"></div>
+    </section>
+
+    <section class="kort">
+      <h2>Alt som er lagret</h2>
+      <p class="liten">Her ser du nøyaktig hva som ligger i hukommelsen (Cloudflare KV).</p>
+      <details><summary>Vis rådata</summary><pre id="raadata"></pre></details>
+      <button class="fare" id="slettAlt">Slett alt som er lagret</button>
+    </section>
+  </main>
+
+  <script src="js/oppsett.js"></script>
+  <script src="js/foreldre.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Eira</title>
+  <!-- Gjør at appen kan legges på hjemskjermen og åpnes uten nettleser-rammer -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Eira">
+  <meta name="theme-color" content="#fff7ec">
+  <link rel="apple-touch-icon" href="bilder/ikon-180.png">
+  <link rel="icon" href="bilder/ikon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body data-tema="solnedgang">
+
+  <!-- ============ INNLOGGING (bare første gang på iPaden) ============ -->
+  <section class="innlogging" id="innlogging" hidden>
+    <div class="innlogging-boks">
+      <div class="innlogging-figurer"><canvas id="innloggingBella"></canvas><canvas id="innloggingBamse"></canvas></div>
+      <h1>Hei, Eira!</h1>
+      <p>Skriv inn den hemmelige koden:</p>
+      <form id="innloggingSkjema">
+        <input id="kodeFelt" type="password" autocomplete="current-password" inputmode="text" aria-label="Hemmelig kode">
+        <button class="send-knapp trykk" type="submit">Åpne 🔑</button>
+      </form>
+      <p class="feil" id="innloggingFeil"></p>
+    </div>
+  </section>
+
+  <!-- ============ STARTSIDEN ============ -->
+  <div id="startVisning">
+    <header class="topp">
+      <button class="figur-knapp trykk" id="figurKnapp" aria-label="Figuren din">
+        <span class="figur" id="figur"></span>
+      </button>
+      <div class="hilsen-boks">
+        <p class="app-navn" id="appNavn" hidden></p>
+        <h1 id="hilsen" class="hilsen trykk" title="Trykk for en ny hilsen"></h1>
+      </div>
+      <button class="ikon-knapp trykk" id="utseendeKnapp" aria-label="Endre utseende">🎨</button>
+    </header>
+
+    <main>
+      <!-- 1. Det store spørsmålsfeltet + kameraknappen -->
+      <section class="sporsmal">
+        <form class="sporsmal-boks" id="sporsmalSkjema">
+          <label for="sporsmalFelt" class="sporsmal-tittel">Hva lurer du på i dag?</label>
+          <textarea id="sporsmalFelt" rows="3"
+            placeholder="Skriv her, eller trykk på 🎤 og snakk"></textarea>
+          <div class="sporsmal-knapper">
+            <button type="button" class="mikrofon-knapp trykk" id="mikrofonKnapp" aria-label="Snakk inn spørsmålet">
+              <span class="mikrofon-ikon">🎤</span>
+              <span class="mikrofon-tekst">Snakk</span>
+            </button>
+            <button type="submit" class="send-knapp trykk">Spør! ✨</button>
+          </div>
+        </form>
+
+        <label class="kamera-knapp trykk" for="kameraInput">
+          <span class="kamera-ikon">📷</span>
+          <span>Ta bilde av noe!</span>
+          <!-- Uten "capture" får hun velge mellom kamera og bildebiblioteket -->
+          <input type="file" id="kameraInput" accept="image/*" hidden>
+        </label>
+      </section>
+
+      <!-- 2. Fortsett der du slapp (fra hukommelsen) -->
+      <section class="fortsett trykk" id="fortsettKort" hidden>
+        <span class="fortsett-ikon" id="fortsettIkon">📖</span>
+        <div>
+          <p class="liten">Fortsett der du slapp</p>
+          <p class="fortsett-tekst" id="fortsettTekst"></p>
+        </div>
+        <span class="pil">➜</span>
+      </section>
+
+      <!-- 2b. Repetisjon: kommer bare fram når et gammelt tema bør hentes fram igjen -->
+      <section class="fortsett repetisjon trykk" id="repetisjonKort" hidden>
+        <span class="fortsett-ikon">🧠</span>
+        <div>
+          <p class="liten">Husker du …?</p>
+          <p class="fortsett-tekst" id="repetisjonTekst"></p>
+        </div>
+        <span class="knapp-myk">Ta en minilek!</span>
+      </section>
+
+      <!-- 3. Øyene hun kan utforske (bestemmes i js/oyer.js) -->
+      <section>
+        <h2>Hvor vil du reise?</h2>
+        <div class="oyer" id="oyer"></div>
+      </section>
+
+      <!-- 4. Dagens lille utfordring + samlingen -->
+      <div class="to-kolonner">
+        <section class="utfordring" id="utfordring">
+          <h2>Dagens lille utfordring</h2>
+          <p class="utfordring-type" id="utfordringType"></p>
+          <p class="utfordring-tekst" id="utfordringTekst"></p>
+          <div class="utfordring-knapper">
+            <button class="knapp-myk trykk" id="hintKnapp">Gi meg et hint 💡</button>
+            <button class="knapp-myk trykk" id="svarKnapp">Vis svaret 🎁</button>
+          </div>
+          <p class="utfordring-svar" id="utfordringSvar" hidden></p>
+        </section>
+
+        <section class="samling">
+          <h2>Skattkisten min</h2>
+          <p class="liten" id="samlingTekst">Her samler du det du har laget og lært.</p>
+          <div class="klistremerker" id="klistremerker"></div>
+        </section>
+      </div>
+      <a class="voksne-lenke" href="foreldre.html">For voksne</a>
+    </main>
+  </div>
+
+  <!-- ============ SAMTALEN ============ -->
+  <section class="samtale" id="samtaleVisning" hidden>
+    <header class="samtale-topp">
+      <button class="knapp-myk trykk" id="hjemKnapp">🏠 Hjem</button>
+      <div class="samtale-tittel"><span class="figur liten-figur" id="samtaleFigur"></span><span id="samtaleTittel">Samtale</span></div>
+      <button class="knapp-myk trykk" id="nySamtaleKnapp">✨ Ny samtale</button>
+    </header>
+
+    <div class="meldinger" id="meldinger" aria-live="polite"></div>
+
+    <form class="skrivefelt" id="samtaleSkjema">
+      <div class="bilde-klar" id="bildeKlar" hidden>
+        <img id="bildeForhand" alt="Bildet ditt">
+        <span>Skriv eller si hva du lurer på om bildet!</span>
+        <button type="button" class="lukk trykk" id="fjernBilde" aria-label="Fjern bildet">✕</button>
+      </div>
+      <div class="skrivefelt-rad">
+        <label class="rund-knapp trykk" for="samtaleKamera" aria-label="Ta bilde">📷
+          <input type="file" id="samtaleKamera" accept="image/*" hidden>
+        </label>
+        <button type="button" class="rund-knapp trykk" id="samtaleMikrofon" aria-label="Snakk">
+          <span class="mikrofon-ikon">🎤</span><span class="mikrofon-tekst" hidden></span>
+        </button>
+        <textarea id="samtaleFelt" rows="1" placeholder="Skriv her …"></textarea>
+        <button type="submit" class="send-knapp trykk" id="sendKnapp">Send ✨</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Vinduet der hun velger utseende -->
+  <dialog id="utseendeVindu">
+    <form method="dialog" class="utseende">
+      <h2>Lag appen din!</h2>
+
+      <label class="felt-tittel" for="navnFelt">Vil du gi appen et navn? (Du kan la det stå tomt)</label>
+      <input id="navnFelt" maxlength="20" autocomplete="off" placeholder="F.eks. Tankeboblen">
+
+      <p class="felt-tittel">Velg farger</p>
+      <div class="valg" id="temaValg"></div>
+
+      <p class="felt-tittel">Velg en figur som følger deg</p>
+      <div class="valg" id="figurValg"></div>
+
+      <button class="send-knapp trykk" value="ferdig">Ferdig! 🎉</button>
+    </form>
+  </dialog>
+
+  <!-- Vinduet som åpnes når en øy har flere valg (f.eks. Teaterlek) -->
+  <dialog id="oyVindu">
+    <div class="oy-vindu">
+      <button class="lukk trykk" id="lukkOy" aria-label="Lukk">✕</button>
+      <p class="oy-vindu-ikon" id="oyVinduIkon"></p>
+      <h2 id="oyVinduTittel"></h2>
+      <div class="oy-valg" id="oyValg"></div>
+      <div class="lek-kort" id="lekKort" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Brukes bare når et manus skrives ut -->
+  <div id="utskrift"></div>
+
+  <div class="melding" id="melding" role="status"></div>
+
+  <script src="js/oppsett.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/figurer.js"></script>
+  <script src="js/hilsener.js"></script>
+  <script src="js/teater.js"></script>
+  <script src="js/oyer.js"></script>
+  <script src="js/utfordringer.js"></script>
+  <script src="js/mikrofon.js"></script>
+  <script src="js/samtale.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
